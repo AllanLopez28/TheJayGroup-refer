@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type InputHTMLAttributes } from "react";
 import { submitReferral } from "@/app/actions";
+import type { OfferId } from "@/lib/offers";
 import {
   emptyReferral,
   findForbidden,
@@ -57,7 +58,7 @@ function Field({ name, label, error, valid, ...input }: FieldProps) {
   );
 }
 
-export function ReferralEnvelope() {
+export function ReferralEnvelope({ offerId }: { offerId: OfferId }) {
   const formRef = useRef<HTMLFormElement>(null);
   const thanksRef = useRef<HTMLHeadingElement>(null);
   const [values, setValues] = useState<Referral>(emptyReferral);
@@ -121,7 +122,7 @@ export function ReferralEnvelope() {
     if (Object.keys(found).length > 0) return showErrors(found);
 
     setStatus("sending");
-    const result = await submitReferral(data).catch(() => ({ ok: false as const, errors: undefined }));
+    const result = await submitReferral(offerId, data).catch(() => ({ ok: false as const, errors: undefined }));
     if (result.ok) {
       setLast(referral);
       setStatus("sent");

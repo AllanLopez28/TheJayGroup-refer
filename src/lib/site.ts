@@ -1,7 +1,6 @@
 export const site = {
   name: "The Jay Group",
   title: "Refer your friend",
-  description: "Moving out? Introduce us to someone who’d love to live here and get a $1,000 gift card.",
   referralsEmail: "marketing@jaygroupny.com",
   phone: "(718) 963-0536",
   phoneHref: "tel:+17189630536",

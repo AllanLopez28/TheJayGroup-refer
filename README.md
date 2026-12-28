@@ -13,6 +13,15 @@ npm run dev
 
 Abre http://localhost:3000. Si el sitio principal ya usa ese puerto: `npm run dev -- -p 3001`.
 
+## Las páginas
+
+| Dirección | Gift card | Asunto del correo |
+|---|---|---|
+| `/` | $1,000 | `[$1,000 gift card] New referral: …` |
+| `/refer2` | $500 | `[$500 gift card] New referral: …` |
+
+Las dos comparten diseño y formulario. Los montos están en `src/lib/offers.ts`.
+
 ## A dónde llegan los referidos
 
 Cada envío llega por correo a marketing@jaygroupny.com, a través de Resend.
@@ -36,5 +45,6 @@ Al publicar, llena `SITE_URL` con la dirección de la página para que la imagen
 - `src/lib/site.ts`: textos generales, teléfono y las palabras que rotan en el titular.
 - `src/lib/referral.ts`: campos y reglas de validación (se usan en el navegador y en el servidor).
 - `src/lib/deliver-referral.ts`: el correo que se envía.
+- `src/components/ReferralPage.tsx`: el contenido de las páginas.
 - `src/components/ReferralEnvelope.tsx`: el sobre y el formulario.
 - `src/app/globals.css`: colores, letras y animaciones.
