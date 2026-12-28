@@ -6,6 +6,7 @@
   --fog: #cccac6;
   --gold: #a08965;
   --err: #a3302a;
+  --ok: #1f5c3a;
   --line-dark: rgba(255, 255, 255, 0.14);
   --line-light: rgba(33, 48, 78, 0.22);
   --letter: #fbfaf8;
@@ -479,6 +480,31 @@ input[aria-invalid="true"] {
 }
 h1 .word em {
   animation: up 0.8s var(--expo) both;
+}
+
+.control {
+  position: relative;
+}
+.control.valid input {
+  padding-right: 38px;
+}
+.envelope .check {
+  left: auto;
+  right: 13px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  color: var(--ok);
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 0.25s var(--soft),
+    transform 0.35s var(--expo);
+}
+.envelope .valid .check {
+  opacity: 1;
+  transform: none;
 }
 
 footer {

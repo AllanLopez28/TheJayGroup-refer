@@ -1,9 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent, type InputHTMLAttributes } from "react";
 import { submitReferral } from "@/app/actions";
 import {
+  emptyReferral,
+  findForbidden,
+  formatPhone,
   maxLength,
   readReferral,
   referralFields,
@@ -21,21 +24,33 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   name: ReferralField;
   label: string;
   error?: string;
+  valid?: boolean;
 }
 
-function Field({ name, label, error, ...input }: FieldProps) {
+type Touched = Partial<Record<ReferralField, boolean>>;
+
+const allTouched: Touched = Object.fromEntries(referralFields.map((field) => [field, true]));
+
+const isField = (name: string): name is ReferralField => (referralFields as readonly string[]).includes(name);
+
+function Field({ name, label, error, valid, ...input }: FieldProps) {
   return (
     <div className={`field ${name}`}>
       <label htmlFor={name}>{label}</label>
-      <input
-        id={name}
-        name={name}
-        maxLength={maxLength[name]}
-        aria-invalid={Boolean(error)}
-        aria-describedby={`${name}-error`}
-        {...input}
-      />
-      <p className="error" id={`${name}-error`}>
+      <div className={`control ${valid ? "valid" : ""}`}>
+        <input
+          id={name}
+          name={name}
+          maxLength={maxLength[name]}
+          aria-invalid={Boolean(error)}
+          aria-describedby={`${name}-error`}
+          {...input}
+        />
+        <svg className="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path d="m3 8.5 3.2 3.2L13 4.8" />
+        </svg>
+      </div>
+      <p className="error" id={`${name}-error`} aria-live="polite">
         {error}
       </p>
     </div>
@@ -45,10 +60,27 @@ function Field({ name, label, error, ...input }: FieldProps) {
 export function ReferralEnvelope() {
   const formRef = useRef<HTMLFormElement>(null);
   const thanksRef = useRef<HTMLHeadingElement>(null);
-  const [errors, setErrors] = useState<ReferralErrors>({});
+  const [values, setValues] = useState<Referral>(emptyReferral);
+  // Fields the person has already left, or all of them after trying to send
+  const [touched, setTouched] = useState<Touched>({});
   const [status, setStatus] = useState<"idle" | "sending" | "failed" | "sent">("idle");
   const [last, setLast] = useState<Referral | null>(null);
   const sent = status === "sent";
+  const errors = validateReferral(values);
+
+  // Nobody is told a phone is incomplete while still typing it: errors wait until the field is
+  // left. The exception is a character that can never be right, which shows at once.
+  function visibleError(field: ReferralField) {
+    const waitingForEmail =
+      field === "referredPhone" && !values.referredPhone && !touched.referredEmail;
+    if (touched[field] && !waitingForEmail) return errors[field];
+    return findForbidden(field, values[field]);
+  }
+
+  const feedback = (field: ReferralField) => ({
+    error: visibleError(field),
+    valid: values[field] !== "" && !errors[field],
+  });
 
   useEffect(() => {
     if (!sent) return;
@@ -57,17 +89,25 @@ export function ReferralEnvelope() {
     return () => clearTimeout(timer);
   }, [sent]);
 
-  function showErrors(next: ReferralErrors) {
-    setErrors(next);
-    const first = referralFields.find((field) => next[field]);
+  function showErrors(found: ReferralErrors) {
+    setTouched(allTouched);
+    const first = referralFields.find((field) => found[field]);
     if (first) document.getElementById(first)?.focus();
   }
 
-  // Once a field shows an error, it clears as soon as the value is right.
   function handleInput(event: FormEvent<HTMLFormElement>) {
-    if (Object.keys(errors).length === 0) return;
-    const current = validateReferral(readReferral(new FormData(event.currentTarget)));
-    setErrors(Object.fromEntries(Object.entries(current).filter(([field]) => errors[field as ReferralField])));
+    const input = event.target as HTMLInputElement;
+    const typing = (event.nativeEvent as InputEvent).inputType?.startsWith("delete") !== true;
+    const atEnd = input.type !== "tel" || input.selectionStart === input.value.length;
+    if (input.type === "tel" && typing && atEnd) input.value = formatPhone(input.value);
+
+    setValues(readReferral(new FormData(event.currentTarget)));
+    if (status === "failed") setStatus("idle");
+  }
+
+  function handleBlur(event: FocusEvent<HTMLFormElement>) {
+    const { name } = event.target as unknown as HTMLInputElement;
+    if (!sent && isField(name)) setTouched((previous) => ({ ...previous, [name]: true }));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -77,14 +117,16 @@ export function ReferralEnvelope() {
     const data = new FormData(event.currentTarget);
     const referral = readReferral(data);
     const found = validateReferral(referral);
+    setValues(referral);
     if (Object.keys(found).length > 0) return showErrors(found);
 
-    setErrors({});
     setStatus("sending");
     const result = await submitReferral(data).catch(() => ({ ok: false as const, errors: undefined }));
     if (result.ok) {
       setLast(referral);
       setStatus("sent");
+      setValues(emptyReferral);
+      setTouched({});
       formRef.current?.reset();
     } else if (result.errors) {
       setStatus("idle");
@@ -113,6 +155,7 @@ export function ReferralEnvelope() {
           className="letter"
           onSubmit={handleSubmit}
           onInput={handleInput}
+          onBlur={handleBlur}
           inert={sent}
           aria-labelledby="form-title"
           noValidate
@@ -121,11 +164,11 @@ export function ReferralEnvelope() {
             Introduce <em>someone</em>
           </h2>
           <div className="fields">
-            <Field name="referredName" label="Who are you referring?" placeholder="Their full name" autoComplete="off" required error={errors.referredName} />
-            <Field name="referredPhone" label="Their phone" type="tel" placeholder="(000) 000-0000" autoComplete="off" error={errors.referredPhone} />
-            <Field name="referredEmail" label="Their email" type="email" placeholder="name@email.com" autoComplete="off" error={errors.referredEmail} />
-            <Field name="referrerName" label="Your name" placeholder="Your full name" autoComplete="name" required error={errors.referrerName} />
-            <Field name="referrerApartment" label="Your apartment" placeholder="4B" autoComplete="off" required error={errors.referrerApartment} />
+            <Field name="referredName" label="Who are you referring?" placeholder="Their full name" autoComplete="off" required {...feedback("referredName")} />
+            <Field name="referredPhone" label="Their phone" type="tel" placeholder="(000) 000-0000" autoComplete="off" {...feedback("referredPhone")} />
+            <Field name="referredEmail" label="Their email" type="email" placeholder="name@email.com" autoComplete="off" {...feedback("referredEmail")} />
+            <Field name="referrerName" label="Your name" placeholder="Your full name" autoComplete="name" required {...feedback("referrerName")} />
+            <Field name="referrerApartment" label="Your apartment" placeholder="4B" autoComplete="off" required {...feedback("referrerApartment")} />
           </div>
           <p className="error failed" role="alert">
             {status === "failed" && (
@@ -134,7 +177,12 @@ export function ReferralEnvelope() {
               </>
             )}
           </p>
-          <button className="button" aria-disabled={status === "sending"}>
+          {/* Pressing it must not blur the field first: an error appearing would move the button away */}
+          <button
+            className="button"
+            aria-disabled={status === "sending"}
+            onMouseDown={(event) => event.preventDefault()}
+          >
             {status === "sending" ? "Sending" : "Send referral"}
             <svg viewBox="0 0 16 10" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
               <path d="M0 5h15M11 1l4 4-4 4" />

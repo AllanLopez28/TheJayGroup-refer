@@ -26,6 +26,11 @@ Cada envío llega por correo a marketing@jaygroupny.com, a través de Resend.
 Para que el correo salga de una dirección propia, verifica jaygroupny.com en Resend y llena
 `REFERRALS_FROM`. Sin clave, o si el envío falla, el visitante ve un error con el teléfono de la oficina.
 
+## Ícono e imagen al compartir el link
+
+Están en `src/app`: `favicon.ico`, `icon.png`, `apple-icon.png` y `opengraph-image.png` (1200 × 630).
+Al publicar, llena `SITE_URL` con la dirección de la página para que la imagen aparezca en WhatsApp y otros.
+
 ## Dónde está cada cosa
 
 - `src/lib/site.ts`: textos generales, teléfono y las palabras que rotan en el titular.

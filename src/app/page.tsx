@@ -45,7 +45,7 @@ export default function ReferPage() {
                 <dt>+$200</dt>
                 <dd>
                   more
-                  <small>If they’re approved within 7 days</small>
+                  <small>If they move in within 7 days</small>
                 </dd>
               </div>
             </dl>
