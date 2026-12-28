@@ -4,9 +4,11 @@ import { site } from "@/lib/site";
 
 /** Title, description and link preview of a referral page. */
 export function offerMetadata(offerId: OfferId): Metadata {
-  const { giftCard, path } = offers[offerId];
+  const { amount, amountOnly, path } = offers[offerId];
   const title = `${site.title} | ${site.name}`;
-  const description = `Introduce us to someone who’d love to live here and get a ${giftCard} gift card.`;
+  const description = amountOnly
+    ? "Introduce us to someone who’d love to live here."
+    : `Introduce us to someone who’d love to live here and get a ${amount} gift card.`;
 
   return {
     title,

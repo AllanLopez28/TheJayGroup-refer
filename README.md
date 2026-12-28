@@ -15,12 +15,14 @@ Abre http://localhost:3000. Si el sitio principal ya usa ese puerto: `npm run de
 
 ## Las páginas
 
-| Dirección | Gift card | Asunto del correo |
+| Dirección | Qué muestra | Asunto del correo |
 |---|---|---|
-| `/` | $1,000 | `[$1,000 gift card] New referral: …` |
-| `/refer2` | $500 | `[$500 gift card] New referral: …` |
+| `/` | $1,000 gift card y +$200 | `[$1,000 gift card] New referral: …` |
+| `/refer2` | $500 gift card y +$200 | `[$500 gift card] New referral: …` |
+| `/refer3` | Solo la cifra: $1,000 | `[$1,000 amount only] New referral: …` |
+| `/refer4` | Solo la cifra: $500 | `[$500 amount only] New referral: …` |
 
-Las dos comparten diseño y formulario. Los montos están en `src/lib/offers.ts`.
+Todas comparten diseño y formulario. Los montos están en `src/lib/offers.ts`.
 
 ## A dónde llegan los referidos
 

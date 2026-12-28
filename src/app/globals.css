@@ -134,6 +134,10 @@ h1 .word em {
   border-top: 1px solid var(--line-dark);
   max-width: 520px;
 }
+.offer.amount-only {
+  justify-content: center;
+  font: 400 clamp(64px, min(7vw, 13vh), 104px) / 1.1 var(--display);
+}
 .offer div {
   flex: 1;
 }
@@ -149,6 +153,7 @@ h1 .word em {
   font: italic 400 clamp(19px, 1.6vw, 24px)/1.25 var(--serif);
 }
 .offer small {
+  text-wrap: balance;
   display: block;
   margin-top: 6px;
   font: 400 13px/1.45 var(--sans);

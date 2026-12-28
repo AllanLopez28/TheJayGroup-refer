@@ -9,7 +9,7 @@ const DEFAULT_FROM = `${site.name} Referrals <onboarding@resend.dev>`;
 const oneLine = (value: string) => value.replace(/\s+/g, " ");
 
 function buildEmail(referral: Referral, offerId: OfferId) {
-  const { giftCard, path } = offers[offerId];
+  const { label, path } = offers[offerId];
   const { referredName, referredPhone, referredEmail, referrerName, referrerApartment } = referral;
   const received = new Date().toLocaleString("en-US", {
     timeZone: "America/New_York",
@@ -20,11 +20,11 @@ function buildEmail(referral: Referral, offerId: OfferId) {
   return {
     from: process.env.REFERRALS_FROM || DEFAULT_FROM,
     to: [process.env.REFERRALS_TO || site.referralsEmail],
-    subject: oneLine(`[${giftCard} gift card] New referral: ${referredName}`),
+    subject: oneLine(`[${label}] New referral: ${referredName}`),
     // Answering the email writes to the person who was referred.
     ...(referredEmail && { reply_to: referredEmail }),
     text: [
-      `OFFER: ${giftCard} GIFT CARD`,
+      `OFFER: ${label.toUpperCase()}`,
       `Sent from page: ${path}`,
       "",
       "REFERRED PERSON",

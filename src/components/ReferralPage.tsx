@@ -4,8 +4,10 @@ import { RotatingWord } from "@/components/RotatingWord";
 import { offers, type OfferId } from "@/lib/offers";
 import { site } from "@/lib/site";
 
-/** The whole referral page. Every offer shares it; only the gift card amount changes. */
+/** The whole referral page. Every offer shares it; only the reward changes. */
 export function ReferralPage({ offerId }: { offerId: OfferId }) {
+  const { amount, amountOnly } = offers[offerId];
+
   return (
     <>
       <header>
@@ -37,19 +39,23 @@ export function ReferralPage({ offerId }: { offerId: OfferId }) {
             <p className="lead">
               Good people make great neighbors. Introduce us to someone who’d love to live here.
             </p>
-            <dl className="offer">
-              <div>
-                <dt>{offers[offerId].giftCard}</dt>
-                <dd>gift card</dd>
-              </div>
-              <div>
-                <dt>+$200</dt>
-                <dd>
-                  more
-                  <small>If they move in within 7 days</small>
-                </dd>
-              </div>
-            </dl>
+            {amountOnly ? (
+              <p className="offer amount-only">{amount}</p>
+            ) : (
+              <dl className="offer">
+                <div>
+                  <dt>{amount}</dt>
+                  <dd>gift card</dd>
+                </div>
+                <div>
+                  <dt>+$200</dt>
+                  <dd>
+                    more
+                    <small>If they move in 7 days before you move out</small>
+                  </dd>
+                </div>
+              </dl>
+            )}
           </div>
 
           <ReferralEnvelope offerId={offerId} />
