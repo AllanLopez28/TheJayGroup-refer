@@ -28,7 +28,6 @@ export function ReferralPage({ offerId }: { offerId: OfferId }) {
 
         <div className="grid">
           <div>
-            <p className="eyebrow">For residents moving out</p>
             <h1 aria-label={site.title}>
               <span aria-hidden="true">
                 Refer
@@ -36,7 +35,7 @@ export function ReferralPage({ offerId }: { offerId: OfferId }) {
               </span>
             </h1>
             <p className="lead">
-              Good people make great neighbors. Before you go, introduce us to someone who’d love to live here.
+              Good people make great neighbors. Introduce us to someone who’d love to live here.
             </p>
             <dl className="offer">
               <div>

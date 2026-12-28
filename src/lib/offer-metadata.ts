@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 export function offerMetadata(offerId: OfferId): Metadata {
   const { giftCard, path } = offers[offerId];
   const title = `${site.title} | ${site.name}`;
-  const description = `Moving out? Introduce us to someone who’d love to live here and get a ${giftCard} gift card.`;
+  const description = `Introduce us to someone who’d love to live here and get a ${giftCard} gift card.`;
 
   return {
     title,
