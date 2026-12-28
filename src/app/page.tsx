@@ -26,7 +26,7 @@ export default function ReferPage() {
 
         <div className="grid">
           <div>
-            <p className="eyebrow">Resident referrals</p>
+            <p className="eyebrow">For residents moving out</p>
             <h1 aria-label={site.title}>
               <span aria-hidden="true">
                 Refer
@@ -34,18 +34,18 @@ export default function ReferPage() {
               </span>
             </h1>
             <p className="lead">
-              Good people make great neighbors. Introduce us to someone you’d love to live near.
+              Good people make great neighbors. Before you go, introduce us to someone who’d love to live here.
             </p>
             <dl className="offer">
               <div>
                 <dt>$1,000</dt>
-                <dd>off your rent</dd>
+                <dd>gift card</dd>
               </div>
               <div>
                 <dt>+$200</dt>
                 <dd>
-                  more off
-                  <small>If they’re approved within 5 days</small>
+                  more
+                  <small>If they’re approved within 7 days</small>
                 </dd>
               </div>
             </dl>
